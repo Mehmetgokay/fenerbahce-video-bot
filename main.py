@@ -1,11 +1,14 @@
 import os
 import asyncio
 from edge_tts import Communicate
-from moviepy.editor import TextClip, ColorClip, AudioFileClip, CompositeVideoClip
+from moviepy.video.VideoClip import ColorClip
+from moviepy.video.compositing.CompositeVideoClip import CompositeVideoClip
+from moviepy.audio.io.AudioFileClip import AudioFileClip
+from moviepy.video.video_text import TextClip
 import requests
 
 # 1. Fenerbahçe Gündem Metni
-HABER_METNI = "Fenerbahçe gündeminde bugün sıcak saatler yaşanıyor. Sarı-lacivertli yönetim transfer çalışmalarını hızlandırırken, teknik direktör ve futbolculardan ardı ardına açıklamalar geldi. Şampiyonluk yarışında kritik viraja girilirken taraftarların heyecanı dorukta."
+HABER_METNI = "Fenerbahçe gündeminde bugün sıcak saatler yaşanıyor. Sarı-lacivertli yönetim transfer çalışmalarını hızlandırırken, teknik direktör ve futbolcuların hazırlıkları sürüyor."
 
 OUTPUT_AUDIO = "ses.mp3"
 OUTPUT_VIDEO = "fenerbahce_gundem.mp4"
