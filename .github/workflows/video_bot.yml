@@ -29,8 +29,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Video botunu calistir
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - name: Video olustur
         run: python main.py
+
+      - name: Videoyu indirilebilir hale getir
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fenerbahce-Gundem-Videosu
+          path: fenerbahce_gundem.mp4
+          if-no-files-found: error
+          retention-days: 30
