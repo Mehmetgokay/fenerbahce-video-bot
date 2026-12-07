@@ -1,10 +1,7 @@
 import os
 import asyncio
 from edge_tts import Communicate
-from moviepy.video.VideoClip import ColorClip
-from moviepy.video.compositing.CompositeVideoClip import CompositeVideoClip
-from moviepy.audio.io.AudioFileClip import AudioFileClip
-from moviepy.video.video_text import TextClip
+from moviepy.editor import TextClip, ColorClip, AudioFileClip, CompositeVideoClip
 import requests
 
 # 1. Fenerbahçe Gündem Metni
