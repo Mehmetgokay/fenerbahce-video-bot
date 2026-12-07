@@ -22,10 +22,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg imagemagick
 
-      - name: ImageMagick Politika Düzenlemesi
-        run: |
-          sudo sed -i 's/pattern="PDF"/pattern="NONE"/' /etc/ImageMagick-6/policy.xml
-
       - name: Bağımlılıkları Yükle
         run: |
           pip install --upgrade pip
