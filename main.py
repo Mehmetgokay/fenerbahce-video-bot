@@ -1,20 +1,18 @@
 
-import os
 import asyncio
 import subprocess
 from pathlib import Path
 
-import requests
 from PIL import Image, ImageDraw, ImageFont
 from edge_tts import Communicate
 
-# İlk test için örnek haber metni
-HABER_BASLIGI = "FENERBAHÇE GÜNDEMİ"
+# VIDEO BILGILERI
+HABER_BASLIGI = "FENERBAHCE GUNDEMI"
 
 HABER_METNI = (
-    "Fenerbahçe gündeminde bugün sıcak gelişmeler yaşanıyor. "
-    "Sarı-lacivertli takımın gündemindeki gelişmeleri takip ediyoruz. "
-    "Bu video, otomasyon sisteminin ilk denemesi için hazırlanmıştır."
+    "Fenerbahce gundeminde bugun sicak gelismeler yasaniyor. "
+    "Sari lacivertli takimin gundemindeki gelismeleri takip ediyoruz. "
+    "Bu video otomasyon sistemimizin ilk denemesi icin hazirlanmistir."
 )
 
 OUTPUT_AUDIO = "ses.mp3"
@@ -61,7 +59,7 @@ def metni_satirlara_bol(metin, font, maksimum_genislik, draw):
 
 
 def arka_plan_olustur():
-    print("Fenerbahçe temalı görsel hazırlanıyor...")
+    print("Gorsel hazirlaniyor...")
 
     image = Image.new(
         "RGB",
@@ -71,7 +69,7 @@ def arka_plan_olustur():
 
     draw = ImageDraw.Draw(image)
 
-    # Sarı-lacivert tasarım
+    # Sari lacivert tasarim
     draw.rectangle(
         (0, 0, VIDEO_WIDTH, 28),
         fill=(255, 214, 0)
@@ -103,14 +101,14 @@ def arka_plan_olustur():
     body_font = font_yukle(48, False)
     footer_font = font_yukle(30, True)
 
-    # Üst başlık
+    # Ust baslik
     draw.rounded_rectangle(
         (130, 250, 950, 330),
         radius=24,
         fill=(255, 214, 0)
     )
 
-    label = "SARI-LACİVERT GÜNDEM"
+    label = "SARI-LACIVERT GUNDEM"
     bbox = draw.textbbox((0, 0), label, font=label_font)
     label_width = bbox[2] - bbox[0]
 
@@ -121,10 +119,10 @@ def arka_plan_olustur():
         fill=(8, 18, 48)
     )
 
-    # Ana başlık
+    # Ana baslik
     y = 440
 
-    for line in ["FENERBAHÇE", "GÜNDEMİ"]:
+    for line in ["FENERBAHCE", "GUNDEMI"]:
         bbox = draw.textbbox((0, 0), line, font=title_font)
         line_width = bbox[2] - bbox[0]
 
@@ -172,8 +170,8 @@ def arka_plan_olustur():
 
         start_y += line_height
 
-    # Alt yazı
-    footer = "FENERBAHÇE HABER / OTOMATİK VİDEO"
+    # Alt yazi
+    footer = "FENERBAHCE HABER"
     bbox = draw.textbbox((0, 0), footer, font=footer_font)
     footer_width = bbox[2] - bbox[0]
 
@@ -186,11 +184,11 @@ def arka_plan_olustur():
 
     image.save(OUTPUT_IMAGE)
 
-    print("Görsel hazır.")
+    print("Gorsel hazir!")
 
 
 async def ses_uret():
-    print("Türkçe seslendirme hazırlanıyor...")
+    print("Turkce seslendirme hazirlaniyor...")
 
     communicate = Communicate(
         HABER_METNI,
@@ -199,15 +197,16 @@ async def ses_uret():
 
     await communicate.save(OUTPUT_AUDIO)
 
-    print("Seslendirme hazır.")
+    print("Seslendirme hazir!")
 
 
 def video_olustur():
-    print("Video oluşturuluyor...")
+    print("Video olusturuluyor...")
 
     komut = [
         "ffmpeg",
         "-y",
+        "-loglevel", "error",
         "-loop", "1",
         "-framerate", str(FPS),
         "-i", OUTPUT_IMAGE,
@@ -225,61 +224,23 @@ def video_olustur():
 
     subprocess.run(komut, check=True)
 
-    print("Video hazır: " + OUTPUT_VIDEO)
+    if not Path(OUTPUT_VIDEO).exists():
+        raise RuntimeError("Video dosyasi olusturulamadi.")
 
-
-def telegrama_gonder():
-    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
-
-    if not bot_token or not chat_id:
-        raise RuntimeError(
-            "Telegram bilgileri bulunamadı. "
-            "GitHub Secrets ayarlarını kontrol et."
-        )
-
-    print("Video Telegram'a gönderiliyor...")
-
-    url = f"https://api.telegram.org/bot{bot_token}/sendVideo"
-
-    with open(OUTPUT_VIDEO, "rb") as video_file:
-        response = requests.post(
-            url,
-            data={
-                "chat_id": chat_id,
-                "caption": "Fenerbahçe gündem videosu"
-            },
-            files={
-                "video": video_file
-            },
-            timeout=120
-        )
-
-    if not response.ok:
-        raise RuntimeError(
-            f"Telegram gönderim hatası: {response.text}"
-        )
-
-    print("Video Telegram'a başarıyla gönderildi!")
+    print("Video basariyla olusturuldu!")
 
 
 def main():
-    if not Path("/usr/bin/ffmpeg").exists():
-        kontrol = subprocess.run(
-            ["bash", "-lc", "command -v ffmpeg"],
-            capture_output=True
-        )
-
-        if kontrol.returncode != 0:
-            raise RuntimeError("FFmpeg bulunamadı.")
-
     arka_plan_olustur()
 
     asyncio.run(ses_uret())
 
     video_olustur()
 
-    telegrama_gonder()
+    print("--------------------------------")
+    print("FENERBAHCE VIDEOSU HAZIR!")
+    print("Dosya: " + OUTPUT_VIDEO)
+    print("--------------------------------")
 
 
 if __name__ == "__main__":
