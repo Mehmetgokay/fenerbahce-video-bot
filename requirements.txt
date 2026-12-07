@@ -1,3 +1,4 @@
-edge-tts>=6.1.13
-moviepy==1.0.3
-requests==2.31.0
+
+edge-tts
+Pillow
+requests
